@@ -46,6 +46,10 @@ INSTALLED_APPS = [
     'users',
     'core',
     'mailing',
+    'message',
+    'recipient',
+    'history',
+    'stats',
 ]
 
 MIDDLEWARE = [

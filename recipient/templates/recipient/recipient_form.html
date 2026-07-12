@@ -1,0 +1,50 @@
+{% extends "core/base.html" %}
+
+{% load django_bootstrap5 %}
+
+{% block title %}{% if object %}Редактирование{% else %}Создание{% endif %} получателя{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">{% if object %}Редактирование{% else %}Создание{% endif %} получателя</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Если вдруг поле owner появится (мы его не включали), скрываем -->
+                        {% if form.owner %}
+                            {% bootstrap_field form.owner field_class="d-none" %}
+                        {% endif %}
+
+                        <!-- Основные поля -->
+                        <div class="mb-3">
+                            {% bootstrap_field form.email %}
+                        </div>
+                        <div class="mb-3">
+                            {% bootstrap_field form.full_name %}
+                        </div>
+                        <div class="mb-3">
+                            {% bootstrap_field form.comment %}
+                        </div>
+
+                        <!-- Кнопки управления -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'recipient:list' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check2"></i> {% if object %}Сохранить{% else %}Создать{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

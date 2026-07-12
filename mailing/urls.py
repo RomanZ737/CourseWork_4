@@ -1,14 +1,24 @@
 from django.urls import path
-# from .views import RegisterView, CustomLoginView, CustomLogoutView, UserUpdateView
+from .views import (
+    MailingListView,
+    MailingCreateView,
+    MailingUpdateView,
+    MailingDeleteView,
+    MailingDetailView,
+    MailingStartView,
+    PauseMailingView
+)
 
 
 
 app_name = 'mailing'
 
 urlpatterns = [
-
-    # path('users/login/', CustomLoginView.as_view(template_name='users/login.html'), name='login'),
-    # path('users/logout/', CustomLogoutView.as_view(next_page='/'), name='logout'),
-    # path('users/register/', RegisterView.as_view(), name='register'),
-    # path('users/update/', UserUpdateView.as_view(), name='user_update'),
+    path('mailing/<int:pk>/pause/', PauseMailingView.as_view(), name='pause'),
+    path('list/', MailingListView.as_view(), name='list'),
+    path('create/', MailingCreateView.as_view(), name='create'),
+    path('<int:pk>/update', MailingUpdateView.as_view(), name='update'),
+    path('<int:pk>/delete', MailingDeleteView.as_view(), name='delete'),
+    path('<int:pk>/detail', MailingDetailView.as_view(), name='detail'),
+    path('<int:pk>/start', MailingStartView.as_view(), name='start'),
 ]

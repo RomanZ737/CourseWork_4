@@ -9,6 +9,10 @@ urlpatterns = [
     path('', include('core.urls', namespace='core')),
     path('mailing/', include('mailing.urls', namespace='mailing')),
     path('users/', include('users.urls', namespace='users')),
+    path('recipient/', include('recipient.urls', namespace='recipient')),
+    path('message/', include('message.urls', namespace='message')),
+    path('history/', include('history.urls', namespace='history')),
+    path('stats/', include('stats.urls')),
 ]
 
 if settings.DEBUG:

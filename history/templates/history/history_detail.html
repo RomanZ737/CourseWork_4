@@ -1,0 +1,58 @@
+{% extends "core/base.html" %}
+
+{% block title %}Детали отправки #{{ history.id }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Детали отправки #{{ history.id }}</h4>
+                    <span class="badge bg-light text-dark">
+                        {{ history.get_status_display }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Дата и время</dt>
+                        <dd class="col-sm-8">{{ history.attempt_time|date:"d.m.Y H:i:s" }}</dd>
+
+                        <dt class="col-sm-4">Рассылка</dt>
+                        <dd class="col-sm-8">
+                            <a href="{% url 'mailing:detail' history.mailing.pk %}">
+                                {{ history.mailing.message.subject }}
+                            </a>
+                        </dd>
+
+                        <dt class="col-sm-4">Получатель</dt>
+                        <dd class="col-sm-8">{{ history.recipient.full_name }} ({{ history.recipient.email }})</dd>
+
+                        <dt class="col-sm-4">Статус</dt>
+                        <dd class="col-sm-8">
+                            {% if history.status == 'success' %}
+                                <span class="badge bg-success">Успешно</span>
+                            {% else %}
+                                <span class="badge bg-danger">Не успешно</span>
+                            {% endif %}
+                        </dd>
+
+                        <dt class="col-sm-4">Ответ сервера</dt>
+                        <dd class="col-sm-8">
+                            <pre class="bg-light p-2 rounded">{{ history.server_response|linebreaks }}</pre>
+                        </dd>
+                    </dl>
+                </div>
+                <div class="card-footer d-flex justify-content-between flex-wrap gap-2">
+                    <a href="{% url 'history:list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Назад к истории
+                    </a>
+                    <a href="{% url 'mailing:detail' history.mailing.pk %}" class="btn btn-outline-primary">
+                        <i class="bi bi-envelope"></i> Перейти к рассылке
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
