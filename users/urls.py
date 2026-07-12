@@ -7,6 +7,8 @@ from .views import (
     UserUpdateView,
     VerifyEmailView,
     VerificationSentView,
+    UsersListView,
+    DeactivateUser
     )
 from django.contrib.auth.views import (
     PasswordResetView,
@@ -21,6 +23,8 @@ from django.contrib.auth.views import (
 app_name = 'users'
 
 urlpatterns = [
+    path('users/<int:pk>/deactivate', DeactivateUser.as_view(), name='deactivate'),
+    path('users/list/', UsersListView.as_view(), name='list'),
     path('users/login/', CustomLoginView.as_view(template_name='users/login.html'), name='login'),
     path('users/logout/', CustomLogoutView.as_view(next_page='/'), name='logout'),
     path('users/register/', RegisterView.as_view(), name='register'),

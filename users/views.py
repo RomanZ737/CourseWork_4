@@ -1,14 +1,36 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import reverse_lazy
 from django.views.generic.edit import CreateView, UpdateView, View
+from django.views.generic import ListView
 from .forms import CustomUserCreationForm
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from .models import CustomUser
 from .services import generate_verification_token, send_verification_email
 from django.contrib.auth import login
 from django.views.generic import TemplateView
 from django.shortcuts import redirect
 from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect
+from django.http import HttpResponseForbidden
+
+
+class DeactivateUser(LoginRequiredMixin, View):
+    def post(self, request, pk):
+        user = get_object_or_404(CustomUser, id=pk)
+        if not request.user.has_perm('users.can_deactivate_user'):
+            return HttpResponseForbidden("У вас нет прав для блокировки пользователя.")
+        if not user.is_active:
+            user.is_active = True
+        else:
+            user.is_active = False
+        user.save()
+        return redirect('users:list')
+
+class UsersListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+    model = CustomUser
+    template_name = 'users/user_list.html'
+    context_object_name = 'users'
+    permission_required = 'users.view_customuser'
 
 
 class CustomLoginView(LoginView):
