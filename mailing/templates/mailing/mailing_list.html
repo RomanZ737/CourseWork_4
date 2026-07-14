@@ -43,7 +43,7 @@
                             <td>{{ mailing.recipients.count }}</td>
                             <td>
     <!-- Кнопка запуска (только для 'created') -->
-    {% if mailing.status == 'created' %}
+    {% if mailing.status == 'started' and mailing.owner == request.user %}
         <a href="{% url 'mailing:start' mailing.pk %}" class="btn btn-sm btn-outline-success" title="Запустить рассылку">
             <i class="bi bi-play-circle"></i>
         </a>

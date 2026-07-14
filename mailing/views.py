@@ -144,40 +144,78 @@ class MailingDetailView(LoginRequiredMixin, DetailView):
         return obj
 
 
+
 class MailingStartView(LoginRequiredMixin, TemplateView):
     template_name = 'mailing/mailing_start.html'
 
-    def get(self, request, pk):
+    def _get_mailing_or_redirect(self, request, pk):
         mailing = get_object_or_404(Mailing, pk=pk)
         now = timezone.now()
 
-        if not (request.user.groups.filter(name='Managers').exists() or mailing.owner == request.user):
+        if mailing.owner != request.user:
             messages.error(request, 'У вас нет прав для запуска этой рассылки.')
-            return redirect('mailing:list')
+            return None, redirect('mailing:list')
+
+        if mailing.status == 'paused':
+            messages.error(request, 'Рассылка приостановлена менеджером.')
+            return None, redirect('mailing:list')
 
         if not (mailing.start_time <= now <= mailing.end_time):
             messages.error(request, 'Рассылка невозможна. Время рассылки некорректно.')
-            return redirect('mailing:list')
+            return None, redirect('mailing:list')
 
+        return mailing, None
 
-        # Если всё хорошо – показываем страницу с подтверждением
-        context = self.get_context_data(mailing=mailing)
-        return self.render_to_response(context)
+    def get(self, request, pk):
+        mailing, error_response = self._get_mailing_or_redirect(request, pk)
+        if error_response:
+            return error_response
+        return self.render_to_response(self.get_context_data(mailing=mailing))
 
     def post(self, request, pk):
-        mailing = get_object_or_404(Mailing, pk=pk)
+        mailing, error_response = self._get_mailing_or_redirect(request, pk)
+        if error_response:
+            return error_response
 
-        # Отправляем письма
         results = send_mailing(mailing)
+        return self.render_to_response(
+            self.get_context_data(mailing=mailing, results=results)
+        )
 
-        # Обновляем статус, если он ещё не 'finished' (может, уже изменился)
-        if mailing.status == 'started' and mailing.end_time < timezone.now():
-            mailing.status = 'finished'
-            mailing.save(update_fields=['status'])
-
-        # Показываем страницу с результатами
-        context = self.get_context_data(mailing=mailing, results=results)
-        return self.render_to_response(context)
+# class MailingStartView(LoginRequiredMixin, TemplateView):
+#     template_name = 'mailing/mailing_start.html'
+#
+#     def get(self, request, pk):
+#         mailing = get_object_or_404(Mailing, pk=pk)
+#         now = timezone.now()
+#
+#         if not (request.user.groups.filter(name='Managers').exists() or mailing.owner == request.user):
+#             messages.error(request, 'У вас нет прав для запуска этой рассылки.')
+#             return redirect('mailing:list')
+#
+#         if not (mailing.start_time <= now <= mailing.end_time):
+#             messages.error(request, 'Рассылка невозможна. Время рассылки некорректно.')
+#             return redirect('mailing:list')
+#
+#
+#         # Если всё хорошо – показываем страницу с подтверждением
+#         context = self.get_context_data(mailing=mailing)
+#         return self.render_to_response(context)
+#
+#     def post(self, request, pk):
+#         mailing = get_object_or_404(Mailing, pk=pk)
+#
+#         # Отправляем письма
+#         results = send_mailing(mailing)
+#
+#         # Обновляем статус, если он ещё не 'finished' (может, уже изменился)
+#         if mailing.status == 'started' and mailing.end_time < timezone.now():
+#             mailing.status = 'finished'
+#             mailing.save(update_fields=['status'])
+#
+#         # Показываем страницу с результатами
+#         context = self.get_context_data(mailing=mailing, results=results)
+#         return self.render_to_response(context)
 
 
 
